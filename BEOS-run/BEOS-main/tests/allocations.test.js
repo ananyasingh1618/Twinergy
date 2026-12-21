@@ -8,11 +8,11 @@ const roster = loadRoster(fs.readFileSync(path.join(__dirname, '..', 'server', '
 const r = JSON.parse(data('demo-hostelA.json')); r.off = window.Energy.slim(window.Offenders.detect(window.Offenders.parseCsv(data('hostelA_May2026_block_bill_detail.csv')), { log: null })); window.Energy.classify(r);
 const pub = window.Energy.pubData(r), rcs = Object.fromEntries(N.recipients(pub, roster.map, blockOf).map(x => [x.email, x]));
 
-test('akansal_be23: an unoccupied room in a repeat offender block gets the three-a-day reminder', () => {
-  const x = rcs['akansal_be23@thapar.edu']; assert.equal(x.room, '334'); assert.equal(x.label, 'repeat'); assert.equal(x.unoccupied, true); assert.equal(x.kind, 'repeat_empty'); assert.deepEqual(N.SLOTS_BY_KIND[x.kind], [0, 1, 2]);
+test('student334b: an unoccupied room in a repeat offender block gets the three-a-day reminder', () => {
+  const x = rcs['student334b@thapar.edu']; assert.equal(x.room, '334'); assert.equal(x.label, 'repeat'); assert.equal(x.unoccupied, true); assert.equal(x.kind, 'repeat_empty'); assert.deepEqual(N.SLOTS_BY_KIND[x.kind], [0, 1, 2]);
 });
-test('nsingh1_be23: a room in a block with no action gets the keep-it-up mail', () => {
-  const x = rcs['nsingh1_be23@thapar.edu']; assert.equal(x.room, '108'); assert.equal(x.label, 'normal'); assert.equal(x.kind, 'normal');
+test('student108b: a room in a block with no action gets the keep-it-up mail', () => {
+  const x = rcs['student108b@thapar.edu']; assert.equal(x.room, '108'); assert.equal(x.label, 'normal'); assert.equal(x.kind, 'normal');
   const m = N.compose(x, pub); assert.match(m.text, /units a day/); assert.match(m.text, /keep it up/i);
 });
 test('ananyasingh1852004: an occupied room in a watch block gets the save-electricity mail', () => {

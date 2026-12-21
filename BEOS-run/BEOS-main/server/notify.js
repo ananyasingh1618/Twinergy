@@ -98,7 +98,7 @@ function mimeMessage(from, m) {
     `--${bd}`, 'Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrap64(m.text), `--${bd}`, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrap64(m.html), `--${bd}--`, ''].join('\r\n');
 }
 function gmailSender(env, fetchImpl) {
-  const id = env.GMAIL_CLIENT_ID || env.GOOGLE_CLIENT_ID, secret = env.GMAIL_CLIENT_SECRET, refresh = env.GMAIL_REFRESH_TOKEN, user = env.GMAIL_USER || 'wifi.administrator@gmail.com';
+  const id = env.GMAIL_CLIENT_ID || env.GOOGLE_CLIENT_ID, secret = env.GMAIL_CLIENT_SECRET, refresh = env.GMAIL_REFRESH_TOKEN, user = env.GMAIL_USER || 'ananyasingh1852004@gmail.com';
   if (!id || !secret || !refresh) return null;
   const f = fetchImpl || ((u, i) => fetch(u, i)); let tok = null, exp = 0;
   const token = async () => {

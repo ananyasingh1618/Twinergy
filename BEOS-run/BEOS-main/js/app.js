@@ -168,7 +168,7 @@ window.App = (function () {
     openSheet(`<h2>${I('settings', 21)}Settings</h2><p class="lead">Twinergy v1.0.0</p>
       <div class="srow"><span>Dark mode<small>Easier on the eyes at night</small></span><button class="sw ${dark ? 'on' : ''}" data-act="theme" role="switch" aria-checked="${dark}" aria-label="Dark mode"></button></div>
       ${auth.user && (auth.user.allowedRoles || []).length > 1 ? `<div class="srow"><span>Switch role<small>Signed in as ${V.esc(st.session ? st.session.role : '')}. You can use Administrator or Student.</small></span><button class="btn ghost sm" data-act="switch">Switch</button></div>` : ''}
-      <div class="srow"><span>Report an issue<small>Write to wifi.administrator@gmail.com in Gmail</small></span><a class="btn ghost sm" href="${V.ISSUE_URL}" target="_blank" rel="noopener noreferrer">Report</a></div>
+      <div class="srow"><span>Report an issue<small>Write to ananyasingh1852004@gmail.com in Gmail</small></span><a class="btn ghost sm" href="${V.ISSUE_URL}" target="_blank" rel="noopener noreferrer">Report</a></div>
       ${st.session && st.session.role === 'admin' ? `<div class="srow"><span>Reset demo data<small>Clears alerts on this device</small></span><button class="btn danger sm" data-act="reset">Reset</button></div>` : ''}
       <p class="note" style="margin-top:14px">Made with care for Thapar Institute.</p>`);
   }

@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), zlib = require('node:zlib');
 const { createApp, blockOf } = require('../server/server.js');
 
-const ADMIN = 'nsingh1_be23@thapar.edu';
+const ADMIN = 'ananyasingh1852004@gmail.com';
 function png(n = 3000) { const b = Buffer.alloc(n, 7); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); return b; }
 async function boot(opts = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-')), app = createApp(Object.assign({ dataDir: dir, clientId: 'cid', verifyGoogle: async t => { if (!t.startsWith('good:')) throw new Error('bad'); return { email: t.slice(5), name: 'N ' + t.slice(5) }; }, authLimit: 1000 }, opts));
@@ -38,9 +38,9 @@ test('Google sign-in: admin emails, roles and session cookie', async () => {
     const bad = await t.call('POST', '/api/auth/google', { body: { token: 'nope-nope-nope' } }); assert.equal(bad.s, 401);
     const jar = {}; const r = await t.call('POST', '/api/auth/google', { jar, body: { token: 'good:' + ADMIN.toUpperCase() } });
     assert.equal(r.j.user.allowedRole, 'admin'); assert.match(r.sc, /HttpOnly/); assert.match(r.sc, /SameSite=Strict/);
-    for (const e of ['akansal_be23@thapar.edu', 'ananyasingh1852004@gmail.com']) assert.equal((await t.call('POST', '/api/auth/google', { body: { token: 'good:' + e } })).j.user.allowedRole, 'admin');
+    for (const e of ['ananyasingh1852004@gmail.com']) assert.equal((await t.call('POST', '/api/auth/google', { body: { token: 'good:' + e } })).j.user.allowedRole, 'admin');
     assert.equal((await t.call('POST', '/api/auth/google', { body: { token: 'good:' + t.rostered('someone@thapar.edu') } })).j.user.allowedRole, 'student');
-    for (const e of ['nsingh1_be23@thapar.edu.evil.com', 'x+nsingh1_be23@thapar.edu', 'ananyasingh1852004@gmail.co', 'a@gmail.com', 'a@sub.thapar.edu', 'a@thapar.edu.in', 'a@THAPAR.EDU.evil.io']) assert.equal((await t.call('POST', '/api/auth/google', { body: { token: 'good:' + e } })).s, 403, e + ' is refused');
+    for (const e of ['ananyasingh1852004@gmail.com.evil.com', 'x+ananyasingh1852004@gmail.com', 'ananyasingh1852004@gmail.co', 'a@gmail.com', 'a@sub.thapar.edu', 'a@thapar.edu.in', 'a@THAPAR.EDU.evil.io']) assert.equal((await t.call('POST', '/api/auth/google', { body: { token: 'good:' + e } })).s, 403, e + ' is refused');
     const noList = await t.call('POST', '/api/auth/google', { body: { token: 'good:ghost@thapar.edu' } }); assert.equal(noList.s, 403); assert.match(noList.j.error, /allocation list/); assert.equal(t.app.db().users['ghost@thapar.edu'], undefined, 'no account is created for a refused email');
     const s = await t.as(t.rostered('stud@thapar.edu'));
     assert.equal((await t.call('POST', '/api/role', { jar: s, body: { role: 'admin' } })).s, 403, 'student cannot pick admin');
@@ -81,8 +81,8 @@ test('student: allocated room, block lookup, own block only', async () => {
     // a stale room saved earlier is replaced by the official allocation at the next sign-in
     t.app.db().users['b@thapar.edu'].room = '858'; const s3 = await t.as('b@thapar.edu'); assert.equal((await t.call('GET', '/api/me', { jar: s3 })).j.user.room, '101');
     // an administrator who is not on the list picks a room once, within the resident cap
-    t.app.roster.delete('akansal_be23@thapar.edu');
-    const ad = await t.as('akansal_be23@thapar.edu'); await t.call('POST', '/api/role', { jar: ad, body: { role: 'student' } });
+    t.app.roster.delete('ananyasingh1852004@gmail.com'); delete t.app.db().users['ananyasingh1852004@gmail.com'];
+    const ad = await t.as('ananyasingh1852004@gmail.com'); await t.call('POST', '/api/role', { jar: ad, body: { role: 'student' } });
     assert.equal((await t.call('POST', '/api/student/room', { jar: ad, body: { room: '858' } })).s, 200); assert.equal((await t.call('POST', '/api/student/room', { jar: ad, body: { room: '101' } })).s, 409);
     // removing a student from the list ends their session
     t.app.roster.delete('a@thapar.edu'); assert.equal((await t.call('GET', '/api/me', { jar: s })).s, 401);
@@ -91,39 +91,27 @@ test('student: allocated room, block lookup, own block only', async () => {
 
 test('roster file parsing: domain, rooms, duplicates, quotes', () => {
   const { loadRoster } = require('../server/server.js');
-  const csv = '\uFEFFname,email,room,password_hash\n"Singh, Naman",N@Thapar.edu,755,\nAsha,asha@thapar.edu,101,\nBad Room,b@thapar.edu,999,\nOther,o@gmail.com,101,\nDup,asha@thapar.edu,102,\nSub,s@sub.thapar.edu,101,\n\n';
-  const r = loadRoster(csv); assert.deepEqual([...r.map.keys()], ['n@thapar.edu', 'asha@thapar.edu']); assert.equal(r.map.get('n@thapar.edu').name, 'Singh, Naman'); assert.equal(r.map.get('asha@thapar.edu').room, '101'); assert.equal(r.skipped.length, 4);
+  const csv = '\uFEFFname,email,room,password_hash\n"Verma, Riya",N@Thapar.edu,755,\nAsha,asha@thapar.edu,101,\nBad Room,b@thapar.edu,999,\nOther,o@gmail.com,101,\nDup,asha@thapar.edu,102,\nSub,s@sub.thapar.edu,101,\n\n';
+  const r = loadRoster(csv); assert.deepEqual([...r.map.keys()], ['n@thapar.edu', 'asha@thapar.edu']); assert.equal(r.map.get('n@thapar.edu').name, 'Verma, Riya'); assert.equal(r.map.get('asha@thapar.edu').room, '101'); assert.equal(r.skipped.length, 4);
 });
 
-test('the shipped roster: 2 per room 101-858, students on thapar.edu, the three administrators allocated, hashes only', () => {
+test('the shipped roster: 2 per room 101-858, fake students and one administrator, hashes only', () => {
   const { loadRoster, DEFAULT_ADMINS } = require('../server/server.js'), r = loadRoster(fs.readFileSync(path.join(__dirname, '..', 'server', 'roster', 'hostelA-roster.csv'), 'utf8'), DEFAULT_ADMINS);
   assert.equal(r.skipped.length, 0); assert.equal(r.map.size, 928); const per = {}; for (const v of r.map.values()) per[v.room] = (per[v.room] || 0) + 1;
   assert.equal(Object.keys(per).length, 464); assert.ok(Object.values(per).every(n => n === 2)); assert.equal(Math.min(...Object.keys(per)), 101); assert.equal(Math.max(...Object.keys(per)), 858);
-  for (const [e, v] of r.map) { assert.ok(DEFAULT_ADMINS.includes(e) || /^[a-z]+\d*_be23@thapar\.edu$/.test(e), e); assert.match(v.hash, /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/, 'only hashes are committed: ' + e); }
+  assert.deepEqual(DEFAULT_ADMINS, ['ananyasingh1852004@gmail.com']); assert.equal(r.map.get('ananyasingh1852004@gmail.com').room, '224');
+  for (const [e, v] of r.map) { assert.ok(DEFAULT_ADMINS.includes(e) || /^student\d{3}[ab]@thapar\.edu$/.test(e), e); assert.match(v.hash, /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/, 'only hashes are committed: ' + e); }
   assert.equal(new Set([...r.map.values()].map(v => v.hash)).size, 928, 'every password is different');
-  assert.deepEqual(DEFAULT_ADMINS.slice(0, 3).map(e => r.map.get(e).room), ['108', '334', '224']); assert.ok(DEFAULT_ADMINS.includes('wifi.administrator@gmail.com'), 'the office mailbox is an administrator'); assert.equal(r.map.has('wifi.administrator@gmail.com'), false);
-  assert.equal(JSON.stringify([...r.map.values()]).match(/password"/g), null);
-  assert.deepEqual(['akansal_be23@thapar.edu', 'nsingh1_be23@thapar.edu', 'ananyasingh1852004@gmail.com'].map(e => r.map.get(e).name), ['Abhishek Kansal', 'Naman Singh', 'Ananya Singh']);
-});
-test('roster emails are first initial + surname, numbered in roll order when two people share them; roll numbers are 1023xxxxx', () => {
-  const rows = fs.readFileSync(path.join(__dirname, '..', 'server', 'roster', 'hostelA-roster.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
-  const st = rows.filter(c => c[1].endsWith('@thapar.edu')).sort((a, b) => (a[2] < b[2] ? -1 : 1)), seen = {};
-  for (const [name, email, roll] of st) { assert.match(roll, /^1023\d{5}$/); const w = name.toLowerCase().split(' '), base = w[0][0] + w[w.length - 1], n = seen[base] = (seen[base] == null ? 0 : seen[base] + 1); assert.equal(email, `${base}${n || ''}_be23@thapar.edu`, name); }
-  assert.equal(new Set(rows.map(c => c[2])).size, rows.length, 'roll numbers are unique');
-});
-test('the office mailbox shows as Admin', async () => {
-  const t = await boot();
-  try { const jar = await t.as('wifi.administrator@gmail.com'); const me = await t.call('GET', '/api/me', { jar }); assert.equal(me.j.user.name, 'Admin'); assert.equal(me.j.user.allowedRole, 'admin'); } finally { await t.close(); }
 });
 test('administrators may sit in the roster with any email domain, other students may not', () => {
   const { loadRoster } = require('../server/server.js'), rows = [{ name: 'A', email: 'ad@gmail.com', room: '101', password_hash: '' }, { name: 'B', email: 'st@gmail.com', room: '101', password_hash: '' }, { name: 'C', email: 'ok@thapar.edu', room: '102', password_hash: '' }];
   const r = loadRoster(rows, ['ad@gmail.com']); assert.deepEqual([...r.map.keys()], ['ad@gmail.com', 'ok@thapar.edu']); assert.deepEqual(r.skipped, ['st@gmail.com']);
   assert.deepEqual([...loadRoster(rows).map.keys()], ['ok@thapar.edu'], 'without an admin list the domain rule applies to everyone');
 });
-test('the original administrators sign in, by Google or password, from any domain, and reach the administrator role', async () => {
+test('the administrator signs in, by Google or password, from any domain, and reach the administrator role', async () => {
   const t = await boot({ roster: fs.readFileSync(path.join(__dirname, '..', 'server', 'roster', 'hostelA-roster.csv'), 'utf8') });
   try {
-    for (const e of ['nsingh1_be23@thapar.edu', 'akansal_be23@thapar.edu', 'ananyasingh1852004@gmail.com']) {
+    for (const e of ['ananyasingh1852004@gmail.com']) {
       const jar = {}, r = await t.call('POST', '/api/auth/google', { jar, body: { token: 'good:' + e } }); assert.equal(r.s, 200, e); assert.deepEqual(r.j.user.allowedRoles, ['admin', 'student']); assert.equal(r.j.user.role, null, 'they choose a role after signing in');
       assert.equal((await t.call('POST', '/api/role', { jar, body: { role: 'admin' } })).s, 200); assert.equal((await t.call('GET', '/api/admin/issues', { jar })).s, 200, e + ' can use the administrator pages');
       assert.equal((await t.call('POST', '/api/role', { jar, body: { role: 'student' } })).s, 200); assert.equal((await t.call('GET', '/api/me', { jar })).j.user.roomLocked, true);
@@ -301,12 +289,12 @@ test('a restart that wipes the data folder does not sign anyone out; logout stil
   } finally { await t.close(); }
 });
 
-test('a room or block report is emailed to the two administrators', async () => {
+test('a room or block report is emailed to the administrator', async () => {
   const sent = []; const t = await boot({ sendMail: async m => { sent.push(m); return 'id'; } });
   try {
     const adm = await t.admin(), r = await t.call('POST', '/api/admin/issues', { jar: adm, body: { room: '755', note: 'AC running' } }); assert.equal(r.s, 201);
     await new Promise(x => setTimeout(x, 100));
-    assert.deepEqual(sent.map(m => m.to).sort(), ['nsingh1_be23@thapar.edu', 'wifi.administrator@gmail.com']);
+    assert.deepEqual(sent.map(m => m.to).sort(), ['ananyasingh1852004@gmail.com']);
     assert.match(sent[0].text, /755/); assert.match(sent[0].text, /AC running/);
   } finally { await t.close(); }
 });

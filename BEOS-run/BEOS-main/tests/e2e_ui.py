@@ -2,7 +2,7 @@
 import os, sys, socket, subprocess, tempfile, time, struct, zlib
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ADMIN, STU = 'nsingh1_be23@thapar.edu', 'student@thapar.edu'
+ADMIN, STU = 'ananyasingh1852004@gmail.com', 'student@thapar.edu'
 PW = 'Test-Pass-123'
 res = []
 def check(name, ok, info=''):
@@ -36,7 +36,7 @@ try:
         lp = b.new_context(bypass_csp=True, viewport={'width': 390, 'height': 800}).new_page(); lp.goto(URL); lp.wait_for_selector('.google')
         g = lp.evaluate("()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {above:r('.lbl.mid').top-r('.hero').bottom,below:r('.google').top-r('.lbl.mid').bottom}}")
         check('login: Sign in sits evenly between the white box and Continue with Google', abs(g['above'] - g['below']) < 3, g)
-        check('login: footer has Report an issue (Gmail) and Install app on the right', lp.query_selector('.sitefoot a[href^="https://mail.google.com/mail/"][href*="wifi.administrator"]') is not None and lp.query_selector('.sitefoot .inst') is not None)
+        check('login: footer has Report an issue (Gmail) and Install app on the right', lp.query_selector('.sitefoot a[href^="https://mail.google.com/mail/"][href*="ananyasingh1852004"]') is not None and lp.query_selector('.sitefoot .inst') is not None)
         lp.close()
         for tag, vp in [('desktop', {'width': 1280, 'height': 900}), ('mobile', {'width': 390, 'height': 800})]:
             # ---- admin

@@ -1,6 +1,6 @@
 # Twinergy
 
-Live site: https://twinergy-naman-c4fe.vercel.app
+Live site: https://twinergy-three.vercel.app
 
 Twinergy is a web app from the CoE | DSAI energy project at Thapar Institute. It finds hostel rooms that are empty while the lights and air conditioning stay on, works out how many units and rupees that wastes, and sends reminders to the students who can fix it. It runs on phones, tablets and desktop monitors.
 
@@ -21,7 +21,7 @@ Administrators get Overview, Wi-Fi, Savings, Floors, Alerts and Reports.
 - Alerts: acknowledge and resolve.
 - Wi-Fi: a monitor for every room.
 
-Every page ends with a centred footer: Report an issue opens a Gmail message to wifi.administrator@gmail.com. Install app appears only on the sign-in page, in the bottom right corner. Settings also has a Report an issue row.
+Every page ends with a centred footer: Report an issue opens a Gmail message to ananyasingh1852004@gmail.com. Install app appears only on the sign-in page, in the bottom right corner. Settings also has a Report an issue row.
 
 Twinergy is also an installable app. In Chrome or Edge use the install icon in the address bar. On a phone use Add to Home Screen. It keeps working offline for the pages it has already loaded.
 
@@ -54,26 +54,26 @@ When an administrator presses Publish to students, the server mails every studen
 - Everyone else in a Watch or Repeat offender block: "PLEASE SAVE ELECTRICITY AND SWITCH OFF LIGHTS AND ACS WHEN U LEAVE THE ROOM."
 - Normal block: a note on how much electricity the block saved per day, with a request to keep it up. Saved per day is the block's baseline (the most a room used in a day in the bill, times its rooms) minus its average daily units, priced at the unit rate.
 
-A report from the Floors page is also mailed to nsingh1_be23@thapar.edu and wifi.administrator@gmail.com.
+A report from the Floors page is also mailed to ananyasingh1852004@gmail.com.
 
-Mail goes out from wifi.administrator@gmail.com through the Gmail API, which works over HTTPS, so it runs on Render's free plan (that plan blocks SMTP). Set these on the server:
+Mail goes out from ananyasingh1852004@gmail.com through the Gmail API, which works over HTTPS, so it needs no SMTP. Set these on the server:
 
 | Setting | Meaning |
 | --- | --- |
-| `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | The OAuth client secret and a refresh token for wifi.administrator@gmail.com with the `gmail.send` scope. The client ID is `GOOGLE_CLIENT_ID`, or set `GMAIL_CLIENT_ID`. |
-| `GMAIL_USER` | Optional. The sending address, wifi.administrator@gmail.com by default. |
+| `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | The OAuth client secret and a refresh token for ananyasingh1852004@gmail.com with the `gmail.send` scope. The client ID is `GOOGLE_CLIENT_ID`, or set `GMAIL_CLIENT_ID`. |
+| `GMAIL_USER` | Optional. The sending address, ananyasingh1852004@gmail.com by default. |
 | `RESEND_API_KEY`, `MAIL_FROM` | Used instead when the Gmail settings are missing. |
 | `MAIL_ALLOWLIST` | Comma separated addresses that may receive real mail. It defaults to the administrators. A `*` here is ignored. |
 
-To get the refresh token, sign in as wifi.administrator@gmail.com in the Google OAuth Playground, use your own OAuth client (gear icon), authorize the `https://www.googleapis.com/auth/gmail.send` scope and exchange the code. Until these settings exist every message is only written to the server's outbox. With them set, mail goes only to addresses on `MAIL_ALLOWLIST`, so the invented student addresses are never mailed.
+To get the refresh token, sign in as ananyasingh1852004@gmail.com in the Google OAuth Playground, use your own OAuth client (gear icon), authorize the `https://www.googleapis.com/auth/gmail.send` scope and exchange the code. Until these settings exist every message is only written to the server's outbox. With them set, mail goes only to addresses on `MAIL_ALLOWLIST`, so the invented student addresses are never mailed.
 
 ## Rooms, sign-in and roles
 
 - Rooms are numbered `FRR`: floor 1 to 8, room 01 to 58. Rooms 1 to 8 are Block 1, 9 to 16 Block 2, and so on. Room 755 is Floor 7, Block 7. Rooms 57 and 58 form a block of 2.
-- Students sign in with a `@thapar.edu` address that is on the allocation list. The address is the first initial and the full surname, then `_be23` (for example `akansal_be23`). When two students share an initial and surname, the first keeps the plain form and the next ones get 1, 2 and so on in roll number order. The room comes from the list, so a student cannot pick or change it.
+- Students sign in with a `@thapar.edu` address that is on the allocation list. The demo list uses fake students, two per room (`student101a@thapar.edu`, `student101b@thapar.edu` and so on). The room comes from the list, so a student cannot pick or change it.
 - The allocation list also has a `roll_number` column (`1023xxxxx`). The app never reads it. It is there for the office.
-- Administrators are the listed emails only: nsingh1_be23@thapar.edu (Naman Singh), akansal_be23@thapar.edu (Abhishek Kansal), ananyasingh1852004@gmail.com and wifi.administrator@gmail.com (the office mailbox that sends the reminders, shown as Admin). They do not need a `@thapar.edu` address. They can sit on the allocation list under any domain, and then they preview the student screen for that room.
-- Test rooms: akansal_be23 has room 334, an empty room in a Repeat offender block. nsingh1_be23 has room 108, in a Normal block. ananyasingh1852004 has room 224, an occupied room in a Watch block.
+- The only administrator is ananyasingh1852004@gmail.com. Change this with `ADMIN_EMAILS`.
+- ananyasingh1852004@gmail.com is allocated to room 224. `tools/make_roster.py` rebuilds the demo list.
 - Passwords are stored only as scrypt hashes in `server/roster/hostelA-roster.csv`. Five wrong passwords lock the account for 15 minutes.
 - `node tools/make_credentials.js <file.csv>` gives each roster row a random password, writes the hashes into the roster and the plain passwords (with the roll numbers) into a separate file. Keep that file out of git and outside this folder.
 - Sessions use a signed HttpOnly, SameSite=Strict cookie, expire after 2 hours idle or 12 hours in total, and survive a server restart when `SESSION_SECRET` is set. Changing requests need an `X-Twinergy` header and a matching Origin. Sign-in is rate limited and there is a strict Content-Security-Policy.
@@ -118,8 +118,8 @@ Node server (server/server.js)  ->  student view, reminder mail (server/notify.j
 - Front end: HTML, CSS and plain JavaScript, a service worker for offline use, a web app manifest for installing, no build step.
 - Occupancy model: 13 window features scored by a model exported to JSON, with Python training and prediction scripts in `python/`.
 - Back end: Node 22 standard library only. Sign-in by Google ID token or institute password (scrypt), signed session cookies, rate limits, a strict Content-Security-Policy.
-- Mail: Gmail API over HTTPS from wifi.administrator@gmail.com, sent when results are published and when a room report is filed.
-- Hosting: static files on Vercel, API on Render, with `/api/*` rewritten to Render.
+- Mail: Gmail API over HTTPS from ananyasingh1852004@gmail.com, sent when results are published and when a room report is filed.
+- Hosting: static files and the API (`api/index.js`) on Vercel.
 - Tests: Node's built-in test runner for the server, savings maths, labels and mail, and a Playwright script for the browser.
 
 ## Run it
@@ -147,9 +147,9 @@ python3 tests/e2e_ui.py      # browser tests on desktop and phone (needs playwri
 
 ## Hosting
 
-`vercel.json` serves the static site from Vercel and rewrites `/api/*` to the Render service, so the browser sees one address. The Render service redeploys on every push to its branch. Set `ALLOWED_ORIGINS` on Render to the Vercel address and add that address as an authorized JavaScript origin for the Google client ID.
+`vercel.json` serves the static site and sends `/api/*` to the function in `api/index.js`. Set `SESSION_SECRET` and `NODEJS_HELPERS=0` in the Vercel project, and set the root directory to `BEOS-run/BEOS-main`.
 
-The Render free plan forgets saved data when the service restarts, which includes published results and the stored layout. Use a plan with a persistent disk and set `DATA_DIR` to it if you need them to last. The old GitHub Pages address redirects to the live site.
+Vercel file storage is temporary, so published results, reported issues and the floor map can be lost. Add a database to keep them.
 
 ## Savings maths
 

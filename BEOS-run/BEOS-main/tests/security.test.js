@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), zlib = require('node:zlib');
 const { createApp, blockOf } = require('../server/server.js');
 
-const ADMIN = 'nsingh1_be23@thapar.edu';
+const ADMIN = 'ananyasingh1852004@gmail.com';
 function png(n = 3000) { const b = Buffer.alloc(n, 7); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); return b; }
 async function boot(opts = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-')), app = createApp(Object.assign({ dataDir: dir, clientId: 'cid', verifyGoogle: async t => { if (!t.startsWith('good:')) throw new Error('bad'); return { email: t.slice(5), name: 'N ' + t.slice(5) }; }, authLimit: 1000 }, opts));

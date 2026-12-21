@@ -105,7 +105,7 @@ const fullPub = () => { const p = pub(); p.blocks = []; for (let f = 1; f <= 8; 
 test('publishing keeps the label data and drops anything malformed', async () => {
   const t = await boot();
   try {
-    const adm = await t.as('nsingh1_be23@thapar.edu', 'admin'), p = fullPub();
+    const adm = await t.as('ananyasingh1852004@gmail.com', 'admin'), p = fullPub();
     p.blocks[0].fd = ['2026-05-04', 'nope', '2026-13-45']; p.blocks[0].u = -5; p.blocks[0].cap = 'x'; p.blocks[0].ks = 'yes'; p.blocks[1].c = 'average';
     p.occ = { date: '2026-05-31', rooms: { 101: 4, 999: 5, abc: 1, 102: 150, 103: 55.4 } }; p.win = { from: '2026-05-02', to: '2026-05-31', days: 30 }; p.fault = ['2026-05-03', 'x'];
     assert.equal((await t.call('POST', '/api/admin/publish', { jar: adm, body: { results: p } })).s, 200);
@@ -118,7 +118,7 @@ test('publishing keeps the label data and drops anything malformed', async () =>
 test('only administrators can see the mail log, and the timer endpoints are gone', async () => {
   const t = await boot();
   try {
-    const adm = await t.as('nsingh1_be23@thapar.edu', 'admin'), stu = await t.as('asha@thapar.edu');
+    const adm = await t.as('ananyasingh1852004@gmail.com', 'admin'), stu = await t.as('asha@thapar.edu');
     assert.equal((await t.call('GET', '/api/admin/notify')).s, 401); assert.equal((await t.call('GET', '/api/admin/notify', { jar: stu })).s, 403);
     await t.call('POST', '/api/admin/publish', { jar: adm, body: { results: fullPub() } }); await t.app.notify.idle();
     assert.ok(t.sent.some(m => m.to === 'asha@thapar.edu'), 'mail goes out as soon as results are published');
@@ -131,13 +131,13 @@ test('the Gmail sender gets a token, then posts a base64url MIME message from th
   const calls = [], fetchImpl = async (u, i) => { calls.push([u, i]); return u.includes('oauth2') ? { ok: true, json: async () => ({ access_token: 'tok', expires_in: 3600 }) } : { ok: true, json: async () => ({ id: 'm1' }) }; };
   assert.equal(N.gmailSender({}, fetchImpl), null, 'no credentials, no sender');
   const send = N.gmailSender({ GMAIL_CLIENT_ID: 'id', GMAIL_CLIENT_SECRET: 'sec', GMAIL_REFRESH_TOKEN: 'ref' }, fetchImpl);
-  assert.equal(send.from, 'wifi.administrator@gmail.com');
+  assert.equal(send.from, 'ananyasingh1852004@gmail.com');
   assert.equal(await send({ to: 'x@thapar.edu', subject: 'Please save electricity \u20b9', text: 'Hello there', html: '<p>Hello there</p>' }), 'm1'); await send({ to: 'y@thapar.edu', subject: 's', text: 't', html: 'h' });
   assert.equal(calls.filter(c => c[0].includes('oauth2')).length, 1, 'the access token is reused');
   const tokenBody = new URLSearchParams(calls[0][1].body); assert.equal(tokenBody.get('grant_type'), 'refresh_token'); assert.equal(tokenBody.get('refresh_token'), 'ref');
   const post = calls[1]; assert.match(post[0], /gmail\.googleapis\.com\/gmail\/v1\/users\/me\/messages\/send$/); assert.equal(post[1].headers.Authorization, 'Bearer tok');
   const raw = JSON.parse(post[1].body).raw; assert.ok(!/[+/=]/.test(raw), 'base64url'); const mime = Buffer.from(raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
-  assert.match(mime, /^From: Twinergy <wifi\.administrator@gmail\.com>/); assert.match(mime, /\r\nTo: x@thapar\.edu\r\n/); assert.match(mime, /Subject: =\?UTF-8\?B\?/); assert.match(mime, /multipart\/alternative/);
+  assert.match(mime, /^From: Twinergy <ananyasingh1852004@gmail\.com>/); assert.match(mime, /\r\nTo: x@thapar\.edu\r\n/); assert.match(mime, /Subject: =\?UTF-8\?B\?/); assert.match(mime, /multipart\/alternative/);
   const parts = mime.split(/--twinergy_\w+/).filter(p => p.includes('base64')); assert.equal(Buffer.from(parts[0].split('\r\n\r\n')[1].replace(/\s+/g, ''), 'base64').toString(), 'Hello there');
   const bad = N.gmailSender({ GMAIL_CLIENT_ID: 'id', GMAIL_CLIENT_SECRET: 'sec', GMAIL_REFRESH_TOKEN: 'ref' }, async () => ({ ok: false, status: 400 })); await assert.rejects(bad({ to: 'a@b.c', subject: 's', text: 't', html: 'h' }), /refused/);
 });

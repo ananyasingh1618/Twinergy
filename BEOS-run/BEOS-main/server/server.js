@@ -14,8 +14,8 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { createNotifier, EMPTY_BELOW } = require('./notify.js');
 
 const ROOT = path.join(__dirname, '..');
-const DEFAULT_ADMINS = ['nsingh1_be23@thapar.edu', 'akansal_be23@thapar.edu', 'ananyasingh1852004@gmail.com', 'wifi.administrator@gmail.com'];
-const ADMIN_NAMES = { 'wifi.administrator@gmail.com': 'Admin' };           // shown at the top left instead of the Google profile name
+const DEFAULT_ADMINS = ['ananyasingh1852004@gmail.com'];
+const ADMIN_NAMES = {};                                                  // optional display names for administrators
 const FLOORS = 8, PER_FLOOR = 58, BLOCK = 8, BLOCKS = Math.ceil(PER_FLOOR / BLOCK), MAX_PER_ROOM = 4;
 const STATIC_OK = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'vendor', 'fonts', 'assets', 'models', 'sample-data']);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -103,7 +103,7 @@ function createApp(opts = {}) {
   let db = { users: {}, sessions: {}, published: null, issues: [], floormap: null, mailLog: {} };
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(dbFile, 'utf8'))); } catch (e) { /* first run */ }
   function save() { const tmp = dbFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(db)); fs.renameSync(tmp, dbFile); }
-  const ISSUE_TO = ['nsingh1_be23@thapar.edu', 'wifi.administrator@gmail.com'];
+  const ISSUE_TO = ['ananyasingh1852004@gmail.com'];
   const isAdmin = email => cfg.admins.includes(norm(email));
   let roster = { map: new Map(), skipped: [] };
   try { roster = loadRoster(opts.roster || fs.readFileSync(cfg.rosterFile, 'utf8'), cfg.admins); } catch (e) { console.error('Roster not loaded (' + e.message + '): only administrators can sign in.'); }
