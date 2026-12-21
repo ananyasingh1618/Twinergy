@@ -2,6 +2,10 @@
 
 Live site: https://twinergy-three.vercel.app
 
+[![Twinergy walkthrough](../../docs/demo.gif)](https://twinergy-three.vercel.app/demo.mp4)
+
+[Watch the full walkthrough with voiceover](https://twinergy-three.vercel.app/demo.mp4) (under 2 minutes, shown on sample data).
+
 Twinergy is a web app from the CoE | DSAI energy project at Thapar Institute. It finds hostel rooms that are empty while the lights and air conditioning stay on, works out how many units and rupees that wastes, and sends reminders to the students who can fix it. It runs on phones, tablets and desktop monitors.
 
 Occupancy comes from Wi-Fi access-point signal strength. The hostel's electricity bill is shared out over the rooms to give units and rupees. The figures on screen are modelled from those two sources, since the bill covers whole blocks and not single rooms.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public && cp -r index.html manifest.webmanifest sw.js css js vendor fonts assets models sample-data public/",
+  "buildCommand": "mkdir -p public && cp -r index.html manifest.webmanifest sw.js css js vendor fonts assets models sample-data demo.mp4 public/",
   "outputDirectory": "public",
   "rewrites": [
     {
